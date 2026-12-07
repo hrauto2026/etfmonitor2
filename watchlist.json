@@ -1,0 +1,388 @@
+{
+  "title": "Daily US & Euro ETF Monitor",
+  "macro": [
+    {
+      "id": "eurusd",
+      "ticker": "EURUSD=X",
+      "label": "EUR / USD",
+      "format": "fx4",
+      "description": "Spot EUR/USD exchange rate. A rising EUR/USD reduces unhedged EUR returns on US assets."
+    },
+    {
+      "id": "vix",
+      "ticker": "^VIX",
+      "label": "VIX (Fear Gauge)",
+      "format": "num2",
+      "description": "CBOE S&P 500 30-day implied volatility. Below 15 is calm; 15-20 normal; 20-30 elevated; above 30 stress."
+    },
+    {
+      "id": "us10y",
+      "ticker": "^TNX",
+      "label": "US 10Y Yield",
+      "format": "yield",
+      "description": "US 10-Year Treasury yield (%). Rising yields generally pressure long bonds and high-duration growth equities."
+    }
+  ],
+  "pairs": [
+    {
+      "id": "sp500-voo",
+      "name": "S&P 500 (Vanguard)",
+      "index": "S&P 500",
+      "category": "US Equity",
+      "hedged": false,
+      "us": {
+        "ticker": "VOO",
+        "name": "Vanguard S&P 500 ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.03%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "VUAA.DE",
+        "name": "Vanguard S&P 500 UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.07%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Flagship low-cost S&P 500 pairing. VUAA reinvests dividends automatically and is unhedged to EUR/USD."
+    },
+    {
+      "id": "sp500-spy",
+      "name": "S&P 500 (SPDR / iShares Core)",
+      "index": "S&P 500",
+      "category": "US Equity",
+      "hedged": false,
+      "us": {
+        "ticker": "SPY",
+        "name": "SPDR S&P 500 ETF Trust",
+        "exchange": "NYSE Arca",
+        "ter": "0.09%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "SXR8.DE",
+        "name": "iShares Core S&P 500 UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.07%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "The most liquid US ETF paired with Europe's largest UCITS equity ETF (SXR8 / CSPX)."
+    },
+    {
+      "id": "sp500-ivv-hedged",
+      "name": "S&P 500 (EUR-Hedged)",
+      "index": "S&P 500 (EUR Hedged)",
+      "category": "US Equity",
+      "hedged": true,
+      "us": {
+        "ticker": "IVV",
+        "name": "iShares Core S&P 500 ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.03%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "IUSE.L",
+        "name": "iShares S&P 500 EUR Hedged UCITS ETF (Acc)",
+        "exchange": "LSE (EUR)",
+        "ter": "0.20%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "EUR-hedged counterpart to IVV. Compare directly against VOO/VUAA.DE to see EUR/USD protection vs. hedging carry cost."
+    },
+    {
+      "id": "nasdaq100-qqq",
+      "name": "Nasdaq-100 (Unhedged)",
+      "index": "Nasdaq-100",
+      "category": "US Equity",
+      "hedged": false,
+      "us": {
+        "ticker": "QQQ",
+        "name": "Invesco QQQ Trust",
+        "exchange": "NASDAQ",
+        "ter": "0.20%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "SXRV.DE",
+        "name": "iShares Nasdaq 100 UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.33%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "High-beta US mega-cap tech benchmark paired with iShares CNDX/SXRV accumulating UCITS."
+    },
+    {
+      "id": "nasdaq100-qqqm-hedged",
+      "name": "Nasdaq-100 (EUR-Hedged)",
+      "index": "Nasdaq-100 (EUR Hedged)",
+      "category": "US Equity",
+      "hedged": true,
+      "us": {
+        "ticker": "QQQM",
+        "name": "Invesco NASDAQ 100 ETF",
+        "exchange": "NASDAQ",
+        "ter": "0.15%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "EQEU.DE",
+        "name": "Invesco EQQQ Nasdaq-100 EUR Hedged UCITS (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.35%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Lower-fee Invesco QQQM paired with Invesco's EUR-hedged Nasdaq-100 UCITS share class."
+    },
+    {
+      "id": "dow-dia",
+      "name": "Dow Jones Industrial Average",
+      "index": "Dow Jones 30",
+      "category": "US Equity",
+      "hedged": false,
+      "us": {
+        "ticker": "DIA",
+        "name": "SPDR Dow Jones Industrial Average ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.16%",
+        "distribution": "Distributing (Monthly)",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "SXRU.DE",
+        "name": "iShares Dow Jones Industrial Average UCITS (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.33%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Price-weighted blue-chip US industrial and value tilt compared against S&P 500 and Nasdaq-100."
+    },
+    {
+      "id": "smallcap-iwm",
+      "name": "US Small Cap (Russell 2000)",
+      "index": "Russell 2000",
+      "category": "US Equity",
+      "hedged": false,
+      "us": {
+        "ticker": "IWM",
+        "name": "iShares Russell 2000 ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.19%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "ZPRR.DE",
+        "name": "SPDR Russell 2000 US Small Cap UCITS (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.30%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Domestic US small-cap barometer; tends to be more sensitive to US interest-rate shifts and credit cycles."
+    },
+    {
+      "id": "dividend-schd",
+      "name": "US Quality Dividend",
+      "index": "US Quality Dividend",
+      "category": "Sector & Factor",
+      "hedged": false,
+      "us": {
+        "ticker": "SCHD",
+        "name": "Schwab US Dividend Equity ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.06%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "FUSD.DE",
+        "name": "Fidelity US Quality Income UCITS ETF (Dist)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.25%",
+        "distribution": "Distributing",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Closest UCITS style match for SCHD (different underlying index: Dow Jones US Div 100 vs. Fidelity US Quality Income)."
+    },
+    {
+      "id": "semis-smh",
+      "name": "Semiconductors",
+      "index": "MVIS US Listed Semiconductor 25",
+      "category": "Sector & Factor",
+      "hedged": false,
+      "us": {
+        "ticker": "SMH",
+        "name": "VanEck Semiconductor ETF",
+        "exchange": "NASDAQ",
+        "ter": "0.35%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "VVSM.DE",
+        "name": "VanEck Semiconductor UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.35%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "High-volatility cyclical AI/hardware proxy; watch 30D annualized volatility and Z-score to separate normal swings from stress."
+    },
+    {
+      "id": "world-urth",
+      "name": "Developed World (MSCI World)",
+      "index": "MSCI World",
+      "category": "Global",
+      "hedged": false,
+      "us": {
+        "ticker": "URTH",
+        "name": "iShares MSCI World ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.24%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "EUNL.DE",
+        "name": "iShares Core MSCI World UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.20%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Core global developed benchmark (approx. 70% US). EUNL / IWDA is a staple European core holding."
+    },
+    {
+      "id": "allworld-vt",
+      "name": "All-World Equity",
+      "index": "FTSE Global / All-World",
+      "category": "Global",
+      "hedged": false,
+      "us": {
+        "ticker": "VT",
+        "name": "Vanguard Total World Stock ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.07%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "VWCE.DE",
+        "name": "Vanguard FTSE All-World UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.22%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "One-ticket global Developed + Emerging Markets allocation; VT includes small caps while VWCE tracks large and mid caps."
+    },
+    {
+      "id": "em-vwo",
+      "name": "Emerging Markets",
+      "index": "FTSE / MSCI Emerging Markets",
+      "category": "Global",
+      "hedged": false,
+      "us": {
+        "ticker": "VWO",
+        "name": "Vanguard FTSE Emerging Markets ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.08%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "IS3N.DE",
+        "name": "iShares Core MSCI EM IMI UCITS ETF (Acc)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.18%",
+        "distribution": "Accumulating",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Broad emerging market exposure (note: MSCI includes South Korea while FTSE classifies it as developed)."
+    },
+    {
+      "id": "europe-vgk",
+      "name": "European Equities",
+      "index": "FTSE Dev Europe / STOXX 600",
+      "category": "Global",
+      "hedged": false,
+      "us": {
+        "ticker": "VGK",
+        "name": "Vanguard FTSE Europe ETF",
+        "exchange": "NYSE Arca",
+        "ter": "0.09%",
+        "distribution": "Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "EXSA.DE",
+        "name": "iShares STOXX Europe 600 UCITS ETF (DE)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.20%",
+        "distribution": "Distributing",
+        "domicile": "Germany (UCITS)"
+      },
+      "note": "Regional contrast against US equities; here the underlying assets are largely European, so EUR strength boosts VGK in USD."
+    },
+    {
+      "id": "treasuries-tlt",
+      "name": "US 20+ Year Treasuries",
+      "index": "ICE US Treasury 20+ Year",
+      "category": "Bonds & Gold",
+      "hedged": false,
+      "us": {
+        "ticker": "TLT",
+        "name": "iShares 20+ Year Treasury Bond ETF",
+        "exchange": "NASDAQ",
+        "ter": "0.15%",
+        "distribution": "Distributing (Monthly)",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "IS04.DE",
+        "name": "iShares $ Treasury Bond 20+yr UCITS ETF (Dist)",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.07%",
+        "distribution": "Distributing",
+        "domicile": "Ireland (UCITS)"
+      },
+      "note": "Long-duration US government bond proxy. Unhedged EUR returns reflect both US long-rate moves and EUR/USD swings."
+    },
+    {
+      "id": "gold-gld",
+      "name": "Physical Gold",
+      "index": "Gold Spot Price",
+      "category": "Bonds & Gold",
+      "hedged": false,
+      "us": {
+        "ticker": "GLD",
+        "name": "SPDR Gold Shares",
+        "exchange": "NYSE Arca",
+        "ter": "0.40%",
+        "distribution": "Non-Distributing",
+        "domicile": "US"
+      },
+      "eu": {
+        "ticker": "4GLD.DE",
+        "name": "Xetra-Gold ETC",
+        "exchange": "Xetra (EUR)",
+        "ter": "0.00% (custody fee)",
+        "distribution": "Non-Distributing",
+        "domicile": "Germany (ETC)"
+      },
+      "note": "Physical gold benchmark in USD vs. EUR; acts as a macro hedge against real-rate declines and currency debasement."
+    }
+  ]
+}

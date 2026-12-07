@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily US &amp; Euro (UCITS) ETF Monitor</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --eu-color: #b45309;
+      --eu-soft: #fffbeb;
+      --parity-color: #64748b;
+      --pos: #0f766e;
+      --pos-bg: #ecfdf5;
+      --neg: #be123c;
+      --neg-bg: #fff1f2;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --neutral-bg: #f1f5f9;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+      --radius: 10px;
+      --radius-sm: 6px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b0f17;
+      --surface: #131926;
+      --surface-subtle: #182030;
+      --surface-hover: #1e293b;
+      --border: #243044;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #60a5fa;
+      --accent-soft: rgba(59, 130, 246, 0.16);
+      --eu-color: #fbbf24;
+      --eu-soft: rgba(245, 158, 11, 0.15);
+      --parity-color: #94a3b8;
+      --pos: #34d399;
+      --pos-bg: rgba(16, 185, 129, 0.14);
+      --neg: #fb7185;
+      --neg-bg: rgba(244, 63, 94, 0.14);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --neutral-bg: #1e293b;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num {
+      font-variant-numeric: tabular-nums;
+      font-family: var(--mono);
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 24px 48px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .meta-pill strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .meta-pill.stale {
+      background: var(--warn-bg);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      opacity: 0.92;
+      background: var(--accent);
+    }
+
+    /* Macro Ribbon */
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .macro-card {
+      padding: 14px 16px;
+    }
+
+    .macro-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .macro-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .macro-value {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .macro-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .breadth-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--neutral-bg);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .breadth-fill {
+      height: 100%;
+      background: var(--pos);
+      border-radius: 999px;
+    }
+
+    /* Signals Row */
+    .signals-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .signal-card {
+      padding: 13px 15px;
+      border-left: 3px solid var(--border-strong);
+    }
+
+    .signal-card.accent { border-left-color: var(--accent); }
+    .signal-card.pos { border-left-color: var(--pos); }
+    .signal-card.neg { border-left-color: var(--neg); }
+    .signal-card.warn { border-left-color: var(--warn); }
+
+    .signal-kicker {
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .signal-headline {
+      font-size: 0.9rem;
+      font-weight: 650;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .signal-body {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Controls Bar */
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .chip.active {
+      background: var(--text);
+      color: var(--bg);
+      border-color: var(--text);
+    }
+
+    .chip.signal-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .horizon-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .horizon-btn {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .horizon-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-input {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      width: 190px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 1080px;
+    }
+
+    thead th {
+      text-align: left;
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    thead th.sortable {
+      cursor: pointer;
+    }
+
+    thead th.sortable:hover {
+      color: var(--text);
+    }
+
+    thead th.right, tbody td.right {
+      text-align: right;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: var(--surface-hover);
+    }
+
+    tbody tr.selected {
+      background: var(--accent-soft);
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      vertical-align: middle;
+      font-size: 0.84rem;
+    }
+
+    .pair-title {
+      font-weight: 650;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pair-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 1px 6px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      border-radius: 4px;
+      text-transform: uppercase;
+      vertical-align: middle;
+    }
+
+    .tag-hedged {
+      background: var(--eu-soft);
+      color: var(--eu-color);
+      border: 1px solid rgba(180, 83, 9, 0.25);
+    }
+
+    .tag-z {
+      background: var(--neg-bg);
+      color: var(--neg);
+    }
+
+    .ticker-main {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .ticker-code {
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .ticker-price {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .ticker-rets {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      font-size: 0.74rem;
+      margin-top: 2px;
+    }
+
+    .pos { color: var(--pos); font-weight: 600; }
+    .neg { color: var(--neg); font-weight: 600; }
+    .muted { color: var(--text-muted); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .badge-bull { background: var(--pos-bg); color: var(--pos); }
+    .badge-pullback { background: var(--warn-bg); color: var(--warn); }
+    .badge-recovery { background: var(--accent-soft); color: var(--accent); }
+    .badge-bear { background: var(--neg-bg); color: var(--neg); }
+    .badge-neutral { background: var(--neutral-bg); color: var(--text-secondary); }
+
+    /* FX Attribution mini breakdown */
+    .fx-cell {
+      min-width: 145px;
+    }
+
+    .fx-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      gap: 6px;
+    }
+
+    /* RSI Gauge */
+    .rsi-wrap {
+      width: 78px;
+      margin-left: auto;
+    }
+
+    .rsi-val {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: right;
+      margin-bottom: 3px;
+    }
+
+    .rsi-bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--pos) 0%, var(--pos) 30%, var(--border-strong) 30%, var(--border-strong) 70%, var(--neg) 70%, var(--neg) 100%);
+      opacity: 0.8;
+    }
+
+    .rsi-dot {
+      position: absolute;
+      top: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text);
+      border: 1.5px solid var(--surface);
+      transform: translate(-50%, -50%);
+    }
+
+    /* 52W Range Slider */
+    .range-wrap {
+      width: 96px;
+      margin-left: auto;
+    }
+
+    .range-dd {
+      font-size: 0.76rem;
+      text-align: right;
+      margin-bottom: 4px;
+    }
+
+    .range-track {
+      position: relative;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--border);
+    }
+
+    .range-dot {
+      position: absolute;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 1.5px solid var(--surface);
+      transform: translate(-50%, -50%);
+    }
+
+    /* Detail Drawer */
+    .detail-panel {
+      padding: 20px;
+    }
+
+    .detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .detail-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .detail-note {
+      margin: 4px 0 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+      max-width: 780px;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .chart-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .chart-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .swatch.dashed {
+      background: transparent !important;
+      border-top: 2px dashed var(--parity-color);
+      height: 0;
+    }
+
+    .chart-readout {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      min-height: 20px;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    .insight-box {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .insight-box h3 {
+      margin: 0 0 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .insight-list {
+      margin: 0;
+      padding-left: 16px;
+      font-size: 0.81rem;
+      color: var(--text-secondary);
+    }
+
+    .insight-list li {
+      margin-bottom: 6px;
+    }
+
+    .spec-table {
+      width: 100%;
+      min-width: 0;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+    }
+
+    .spec-table th, .spec-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .spec-table th {
+      color: var(--text-muted);
+      font-weight: 600;
+      background: transparent;
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.76rem;
+    }
+
+    .spec-table tr:last-child th,
+    .spec-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 820px;
+      width: 100%;
+      max-height: 86vh;
+      overflow-y: auto;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .guide-card {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .guide-card h4 {
+      margin: 0 0 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .guide-card p {
+      margin: 0;
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+    }
+
+    .footer {
+      margin-top: 22px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 1120px) {
+      .macro-grid, .signals-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container { padding: 14px 14px 36px; }
+      .macro-grid, .signals-grid, .guide-grid {
+        grid-template-columns: 1fr;
+      }
+      .search-input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Daily US &amp; Euro (UCITS) ETF Monitor</h1>
+        <p>Once-a-day trend, drawdown, and EUR/USD attribution comparison across flagship US and European ETFs</p>
+      </div>
+      <div class="topbar-right">
+        <span class="meta-pill" id="pill-us-date">US Close: <strong>--</strong></span>
+        <span class="meta-pill" id="pill-eu-date">EU Close: <strong>--</strong></span>
+        <span class="meta-pill" id="pill-updated">Updated: <strong>--</strong></span>
+        <button class="btn" id="btn-guide" type="button">Indicator Guide</button>
+        <button class="btn" id="btn-theme" type="button">Dark Mode</button>
+      </div>
+    </header>
+
+    <section class="macro-grid" id="macro-ribbon"></section>
+    <section class="signals-grid" id="signals-strip"></section>
+
+    <section class="controls">
+      <div class="control-group" id="category-filters"></div>
+      <div class="control-group">
+        <div class="control-group" id="signal-filters"></div>
+        <div class="horizon-tabs" id="horizon-tabs" title="Return &amp; FX attribution horizon"></div>
+        <input type="search" id="search-input" class="search-input" placeholder="Filter ticker or index..." aria-label="Filter ticker or index" />
+      </div>
+    </section>
+
+    <section class="card table-wrap">
+      <table id="etf-table">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="name">ETF Pair / Index</th>
+            <th class="sortable right" data-sort="usRet">US ETF (USD)</th>
+            <th class="sortable right" data-sort="euRet">Euro UCITS (EUR)</th>
+            <th class="sortable" data-sort="fxEffect">FX / Hedge Attribution (<span id="th-horizon">YTD</span>)</th>
+            <th class="sortable right" data-sort="gap" title="Estimated overnight move for EU ETF based on US close after European 17:30 CET close">Implied EU Gap</th>
+            <th class="sortable" data-sort="dist200">Trend Regime</th>
+            <th class="sortable right" data-sort="rsi">14D RSI</th>
+            <th class="sortable right" data-sort="drawdown">52W Range &amp; DD</th>
+            <th class="right">30D Trend</th>
+          </tr>
+        </thead>
+        <tbody id="etf-tbody"></tbody>
+      </table>
+      <div class="empty-state" id="table-empty" style="display:none;">No ETF pairs match the current filter.</div>
+    </section>
+
+    <section class="card detail-panel" id="detail-panel"></section>
+
+    <footer class="footer">
+      <div>Total returns are computed using dividend-adjusted daily closes for fair comparison between distributing US ETFs and accumulating UCITS ETFs.</div>
+      <div>Data source: Yahoo Finance daily close history. Informational use only; not investment advice.</div>
+    </footer>
+  </div>
+
+  <!-- Indicator Guide Modal -->
+  <div class="modal-backdrop" id="guide-modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="guide-title">Daily Indicator Guide</h2>
+        <button class="btn" id="btn-close-guide" type="button">Close</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card">
+          <h4>Trend Regime (50-DMA &amp; 200-DMA)</h4>
+          <p><strong>Strong Uptrend:</strong> Price above 50-day and 200-day moving averages (50D &gt; 200D). <strong>Pullback:</strong> Below 50D but still above 200D (often a routine dip in an uptrend). <strong>Recovery:</strong> Above 50D while still below 200D. <strong>Bearish:</strong> Below both averages.</p>
+        </div>
+        <div class="guide-card">
+          <h4>14-Day RSI (Momentum Stretch)</h4>
+          <p>Measures recent upside vs. downside momentum on a 0-100 scale. Below <strong>30</strong> signals oversold conditions (potential dip-buying zone); <strong>30-70</strong> is normal; above <strong>70</strong> signals an overbought stretch where chasing lump sums carries higher pullback risk.</p>
+        </div>
+        <div class="guide-card">
+          <h4>52-Week Range &amp; Drawdown</h4>
+          <p>Shows how far price has pulled back from its 52-week high. Around <strong>-5%</strong> is routine market noise, <strong>-10%</strong> is a standard correction, and <strong>-20%+</strong> marks bear-market territory. The dot shows where price sits between the 52W low (left) and high (right).</p>
+        </div>
+        <div class="guide-card">
+          <h4>FX Attribution (USD vs. EUR)</h4>
+          <p>Splits an unhedged Euro ETF's return into the underlying US asset return (in USD) plus the EUR/USD currency effect. When EUR strengthens against USD, unhedged Euro ETFs earn less in EUR; when EUR weakens, they earn more. For EUR-hedged ETFs, the residual reflects hedging carry cost minus FX protection.</p>
+        </div>
+        <div class="guide-card">
+          <h4>Implied European Open Gap</h4>
+          <p>European exchanges (Xetra/LSE) close at 17:30 CET — 4.5 hours before US markets close. If US stocks rally or drop late in the session, this indicator estimates the catch-up gap expected at the next European market open.</p>
+        </div>
+        <div class="guide-card">
+          <h4>30-Day Volatility &amp; 1D Z-Score</h4>
+          <p>Annualized 30-day realized volatility puts daily moves in context (a 1.5% day is large for VOO but routine for SMH). A <strong>Z-Score</strong> above 2.0 or below -2.0 flags a statistically unusual single-day move.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./data/etf_data.js"></script>
+  <script>
+    (function () {
+      const state = {
+        data: null,
+        category: 'All',
+        signalFilter: null,
+        horizon: 'ytd',
+        search: '',
+        sortKey: null,
+        sortDir: 'desc',
+        selectedId: null,
+        chartRange: '1Y',
+        subChartMode: 'ma', // 'ma' | 'rsi'
+      };
+
+      const CATEGORIES = ['All', 'US Equity', 'Global', 'Sector & Factor', 'Bonds & Gold', 'EUR-Hedged'];
+      const HORIZONS = [
+        { id: '1d', label: '1D' },
+        { id: '1w', label: '1W' },
+        { id: '1m', label: '1M' },
+        { id: '3m', label: '3M' },
+        { id: 'ytd', label: 'YTD' },
+        { id: '1y', label: '1Y' },
+      ];
+      const CHART_RANGES = ['1M', '3M', '6M', 'YTD', '1Y'];
+
+      // Theme persistence
+      const savedTheme = localStorage.getItem('etf_monitor_theme') || 'light';
+      applyTheme(savedTheme);
+
+      function applyTheme(theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('etf_monitor_theme', theme);
+        const btn = document.getElementById('btn-theme');
+        if (btn) btn.textContent = theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      }
+
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-theme');
+        applyTheme(current === 'dark' ? 'light' : 'dark');
+        if (state.data) renderDetailPanel();
+      });
+
+      // Modal wiring
+      const modal = document.getElementById('guide-modal');
+      document.getElementById('btn-guide').addEventListener('click', () => modal.classList.add('open'));
+      document.getElementById('btn-close-guide').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.remove('open');
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') modal.classList.remove('open');
+      });
+
+      // Formatting helpers
+      function fmtPct(val, showSign = true) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '--';
+        const sign = showSign && val > 0 ? '+' : '';
+        return `${sign}${val.toFixed(2)}%`;
+      }
+
+      function fmtPrice(val, currency) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '--';
+        const sym = currency === 'EUR' ? '€' : currency === 'USD' ? '$' : '';
+        const dec = val < 10 ? 3 : 2;
+        return `${sym}${val.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec })}`;
+      }
+
+      function pctClass(val) {
+        if (val === null || val === undefined || !Number.isFinite(val) || val === 0) return 'muted';
+        return val > 0 ? 'pos' : 'neg';
+      }
+
+      function regimeBadge(regime) {
+        if (regime === 'Strong Uptrend') return '<span class="badge badge-bull">Strong Uptrend</span>';
+        if (regime === 'Pullback') return '<span class="badge badge-pullback">Pullback</span>';
+        if (regime === 'Recovery') return '<span class="badge badge-recovery">Recovery</span>';
+        if (regime === 'Bearish') return '<span class="badge badge-bear">Bearish</span>';
+        return '<span class="badge badge-neutral">Neutral</span>';
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '').replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      async function loadData() {
+        if (window.ETF_MONITOR_DATA) {
+          return window.ETF_MONITOR_DATA;
+        }
+        const res = await fetch('./data/etf_data.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('Unable to load data/etf_data.json');
+        return await res.json();
+      }
+
+      function renderHeader() {
+        const meta = state.data.meta;
+        document.getElementById('pill-us-date').innerHTML = `US Close: <strong class="num">${escapeHtml(meta.latestUsDate)}</strong>`;
+        document.getElementById('pill-eu-date').innerHTML = `EU Close: <strong class="num">${escapeHtml(meta.latestEuDate)}</strong>`;
+
+        const gen = new Date(meta.generatedAtUtc);
+        const utcLabel = gen.toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
+        const ageDays = (Date.now() - gen.getTime()) / (86400 * 1000);
+        const updEl = document.getElementById('pill-updated');
+        updEl.innerHTML = `Updated: <strong class="num">${utcLabel}</strong>`;
+        if (ageDays > 4) {
+          updEl.classList.add('stale');
+          updEl.title = 'Data is more than 4 days old. Run the GitHub Action or refresh script.';
+        }
+      }
+
+      function renderMacroRibbon() {
+        const { macro, meta } = state.data;
+        const fx = macro.eurusd;
+        const vix = macro.vix;
+        const y10 = macro.us10y;
+        const breadth = meta.breadth;
+
+        const fxYtd = fx.returns.ytd;
+        const fxNote = fxYtd > 0.5
+          ? 'Stronger EUR is a headwind for unhedged EU ETFs'
+          : fxYtd < -0.5
+            ? 'Weaker EUR is a tailwind for unhedged EU ETFs'
+            : 'EUR/USD near flat YTD (minimal FX distortion)';
+
+        const vixBadgeClass = vix.regime === 'Calm'
+          ? 'badge-bull'
+          : vix.regime === 'Normal'
+            ? 'badge-neutral'
+            : vix.regime === 'Elevated'
+              ? 'badge-pullback'
+              : 'badge-bear';
+
+        const bpsText = y10.changeBps1d !== null
+          ? `${y10.changeBps1d > 0 ? '+' : ''}${y10.changeBps1d.toFixed(1)} bps 1D`
+          : '';
+
+        const breadthPct = Math.round((breadth.above200Count / breadth.total) * 100);
+
+        document.getElementById('macro-ribbon').innerHTML = `
+          <div class="card macro-card">
+            <div class="macro-label">
+              <span>EUR / USD</span>
+              <span class="num ${pctClass(fx.returns['1d'])}">${fmtPct(fx.returns['1d'])} 1D</span>
+            </div>
+            <div class="macro-value-row">
+              <span class="macro-value num">${fx.price.toFixed(4)}</span>
+              <span class="macro-sub num">1M <span class="${pctClass(fx.returns['1m'])}">${fmtPct(fx.returns['1m'])}</span></span>
+              <span class="macro-sub num">YTD <span class="${pctClass(fxYtd)}">${fmtPct(fxYtd)}</span></span>
+            </div>
+            <div class="macro-sub">${fxNote}</div>
+          </div>
+
+          <div class="card macro-card">
+            <div class="macro-label">
+              <span>VIX (Volatility)</span>
+              <span class="badge ${vixBadgeClass}">${escapeHtml(vix.regime)}</span>
+            </div>
+            <div class="macro-value-row">
+              <span class="macro-value num">${vix.price.toFixed(2)}</span>
+              <span class="macro-sub num ${pctClass(vix.returns['1d'])}">${fmtPct(vix.returns['1d'])} 1D</span>
+            </div>
+            <div class="macro-sub">Calm &lt;15 | Normal 15-20 | Elevated 20-30 | Stress &gt;30</div>
+          </div>
+
+          <div class="card macro-card">
+            <div class="macro-label">
+              <span>US 10Y Treasury Yield</span>
+              <span class="num muted">${bpsText}</span>
+            </div>
+            <div class="macro-value-row">
+              <span class="macro-value num">${y10.price.toFixed(2)}%</span>
+              <span class="macro-sub num">50D ${y10.sma50 !== null ? y10.sma50.toFixed(2) + '%' : '--'}</span>
+            </div>
+            <div class="macro-sub">Rate anchor for long treasuries (TLT/IS04) and growth valuations</div>
+          </div>
+
+          <div class="card macro-card">
+            <div class="macro-label">
+              <span>Watchlist Breadth</span>
+              <span class="num pos">${breadthPct}% Bullish</span>
+            </div>
+            <div class="macro-value-row">
+              <span class="macro-value num">${breadth.above200Count} / ${breadth.total}</span>
+              <span class="macro-sub">above 200-DMA</span>
+            </div>
+            <div class="macro-sub">${breadth.above50Count} of ${breadth.total} above 50-DMA</div>
+            <div class="breadth-bar"><div class="breadth-fill" style="width:${breadthPct}%"></div></div>
+          </div>
+        `;
+      }
+
+      function renderSignalsStrip() {
+        const pairs = state.data.pairs;
+        const h = state.horizon;
+        const hLabel = HORIZONS.find((x) => x.id === h)?.label || h.toUpperCase();
+
+        // 1. Most oversold / deepest drawdown
+        const byRsiAsc = [...pairs].sort((a, b) => a.us.rsi14 - b.us.rsi14);
+        const lowestRsi = byRsiAsc[0];
+        const highestRsi = byRsiAsc[byRsiAsc.length - 1];
+        const deepestDd = [...pairs].sort((a, b) => a.us.drawdown52wPct - b.us.drawdown52wPct)[0];
+
+        // 2. Trend watch (below 200D or pullback)
+        const below200 = pairs.filter((p) => p.us.dist200Pct < 0);
+        const pullbacks = pairs.filter((p) => p.us.trendRegime === 'Pullback');
+        let trendHeadline = 'All pairs above 200-DMA';
+        let trendBody = pullbacks.length
+          ? `Pullbacks (<50D, >200D): ${pullbacks.slice(0, 4).map((p) => p.us.ticker).join(', ')}`
+          : 'Broad uptrend intact across tracked ETFs.';
+        let trendTone = 'pos';
+        if (below200.length > 0) {
+          trendHeadline = `${below200.length} pair${below200.length > 1 ? 's' : ''} below 200-DMA`;
+          trendBody = `${below200.slice(0, 4).map((p) => `${p.us.ticker} (${fmtPct(p.us.dist200Pct)})`).join(', ')}`;
+          trendTone = 'neg';
+        } else if (pullbacks.length > 0) {
+          trendHeadline = `${pullbacks.length} pair${pullbacks.length > 1 ? 's' : ''} in 50-DMA pullback`;
+          trendTone = 'warn';
+        }
+
+        // 3. Unhedged vs EUR-Hedged S&P 500
+        const unhedgedSp = pairs.find((p) => p.id === 'sp500-voo');
+        const hedgedSp = pairs.find((p) => p.id === 'sp500-ivv-hedged');
+        let hedgeHeadline = 'FX Comparison Ready';
+        let hedgeBody = 'Compare unhedged and EUR-hedged S&P 500 pairs below.';
+        if (unhedgedSp && hedgedSp) {
+          const uRet = unhedgedSp.eu.returns[h];
+          const hRet = hedgedSp.eu.returns[h];
+          const diff = hRet - uRet;
+          const winner = diff >= 0 ? 'EUR-Hedged (IUSE.L)' : 'Unhedged (VUAA.DE)';
+          hedgeHeadline = `${winner} leads by ${Math.abs(diff).toFixed(2)}% (${hLabel})`;
+          hedgeBody = `VUAA.DE ${fmtPct(uRet)} vs. IUSE.L ${fmtPct(hRet)} (EUR/USD ${fmtPct(state.data.macro.eurusd.returns[h])})`;
+        }
+
+        // 4. Largest Implied EU Open Gap / Unusual Z-Score
+        const validGaps = pairs.filter((p) => p.impliedEuGap.gapPct !== null);
+        const topGap = validGaps.sort((a, b) => Math.abs(b.impliedEuGap.gapPct) - Math.abs(a.impliedEuGap.gapPct))[0];
+        const unusualZ = pairs.filter((p) => Math.abs(p.us.zScore1d) >= 1.8)
+          .sort((a, b) => Math.abs(b.us.zScore1d) - Math.abs(a.us.zScore1d));
+
+        let gapHeadline = 'No major overnight gap';
+        let gapBody = 'US and EU closes are closely aligned.';
+        let gapTone = 'accent';
+        if (topGap) {
+          gapHeadline = `${topGap.eu.ticker} implied gap ${fmtPct(topGap.impliedEuGap.gapPct)}`;
+          gapBody = unusualZ.length
+            ? `Unusual 1D move: ${unusualZ[0].us.ticker} (${unusualZ[0].us.zScore1d.toFixed(1)} sigma, ${fmtPct(unusualZ[0].us.returns['1d'])})`
+            : `Driven by ${topGap.us.ticker} ${fmtPct(topGap.us.returns['1d'])} vs. ${topGap.eu.ticker} ${fmtPct(topGap.eu.returns['1d'])} after 17:30 CET.`;
+          if (Math.abs(topGap.impliedEuGap.gapPct) >= 1.0) gapTone = 'warn';
+        }
+
+        document.getElementById('signals-strip').innerHTML = `
+          <div class="card signal-card ${lowestRsi.us.rsi14 <= 35 ? 'pos' : 'accent'}">
+            <div class="signal-kicker">Momentum &amp; Drawdown Watch</div>
+            <div class="signal-headline">Lowest RSI: ${lowestRsi.us.ticker} (${lowestRsi.us.rsi14}) | Highest: ${highestRsi.us.ticker} (${highestRsi.us.rsi14})</div>
+            <div class="signal-body">Deepest 52W drawdown: ${deepestDd.us.ticker} / ${deepestDd.eu.ticker} at <span class="num">${fmtPct(deepestDd.us.drawdown52wPct)}</span></div>
+          </div>
+
+          <div class="card signal-card ${trendTone}">
+            <div class="signal-kicker">Trend Health (50D / 200D)</div>
+            <div class="signal-headline">${trendHeadline}</div>
+            <div class="signal-body">${trendBody}</div>
+          </div>
+
+          <div class="card signal-card accent">
+            <div class="signal-kicker">S&amp;P 500: Unhedged vs. EUR-Hedged</div>
+            <div class="signal-headline">${hedgeHeadline}</div>
+            <div class="signal-body">${hedgeBody}</div>
+          </div>
+
+          <div class="card signal-card ${gapTone}">
+            <div class="signal-kicker">Implied EU Open Gap &amp; Z-Score</div>
+            <div class="signal-headline">${gapHeadline}</div>
+            <div class="signal-body">${gapBody}</div>
+          </div>
+        `;
+      }
+
+      function renderControls() {
+        const catWrap = document.getElementById('category-filters');
+        catWrap.innerHTML = CATEGORIES.map((c) => `
+          <button type="button" class="chip ${state.category === c ? 'active' : ''}" data-cat="${c}">${c}</button>
+        `).join('');
+        catWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.category = btn.dataset.cat;
+            renderControls();
+            renderTable();
+          });
+        });
+
+        const sigFilters = [
+          { id: 'oversold', label: 'Oversold / Pullback' },
+          { id: 'below200', label: 'Below 200-DMA' },
+          { id: 'unusual', label: 'Unusual 1D Move' },
+        ];
+        const sigWrap = document.getElementById('signal-filters');
+        sigWrap.innerHTML = sigFilters.map((f) => `
+          <button type="button" class="chip ${state.signalFilter === f.id ? 'signal-active' : ''}" data-sig="${f.id}">${f.label}</button>
+        `).join('');
+        sigWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.signalFilter = state.signalFilter === btn.dataset.sig ? null : btn.dataset.sig;
+            renderControls();
+            renderTable();
+          });
+        });
+
+        const hWrap = document.getElementById('horizon-tabs');
+        hWrap.innerHTML = HORIZONS.map((h) => `
+          <button type="button" class="horizon-btn ${state.horizon === h.id ? 'active' : ''}" data-h="${h.id}">${h.label}</button>
+        `).join('');
+        hWrap.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.horizon = btn.dataset.h;
+            document.getElementById('th-horizon').textContent = btn.textContent;
+            renderControls();
+            renderSignalsStrip();
+            renderTable();
+          });
+        });
+      }
+
+      function buildSparklineSvg(usSpark, euSpark) {
+        if (!usSpark?.length || !euSpark?.length) return '';
+        const w = 92, h = 28, pad = 3;
+        const all = [...usSpark, ...euSpark];
+        const min = Math.min(...all);
+        const max = Math.max(...all);
+        const span = max - min || 1;
+
+        function toPath(arr) {
+          return arr.map((v, i) => {
+            const x = pad + (i / Math.max(1, arr.length - 1)) * (w - pad * 2);
+            const y = h - pad - ((v - min) / span) * (h - pad * 2);
+            return `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+          }).join(' ');
+        }
+
+        const zeroY = h - pad - ((0 - min) / span) * (h - pad * 2);
+        return `
+          <svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="vertical-align:middle;">
+            <line x1="${pad}" y1="${zeroY.toFixed(1)}" x2="${w - pad}" y2="${zeroY.toFixed(1)}" stroke="var(--border-strong)" stroke-dasharray="2,2" stroke-width="0.8" />
+            <path d="${toPath(euSpark)}" fill="none" stroke="var(--eu-color)" stroke-width="1.35" opacity="0.85" />
+            <path d="${toPath(usSpark)}" fill="none" stroke="var(--accent)" stroke-width="1.5" />
+          </svg>
+        `;
+      }
+
+      function getFilteredPairs() {
+        const q = state.search.trim().toLowerCase();
+        const h = state.horizon;
+
+        let list = state.data.pairs.filter((p) => {
+          if (state.category === 'EUR-Hedged') {
+            if (!p.hedged) return false;
+          } else if (state.category !== 'All' && p.category !== state.category) {
+            return false;
+          }
+
+          if (state.signalFilter === 'oversold') {
+            if (!(p.us.rsi14 <= 40 || p.us.trendRegime === 'Pullback' || p.us.drawdown52wPct <= -8)) return false;
+          } else if (state.signalFilter === 'below200') {
+            if (!(p.us.dist200Pct < 0)) return false;
+          } else if (state.signalFilter === 'unusual') {
+            if (!(Math.abs(p.us.zScore1d) >= 1.5)) return false;
+          }
+
+          if (q) {
+            const hay = `${p.name} ${p.index} ${p.us.ticker} ${p.eu.ticker} ${p.category}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        if (state.sortKey) {
+          const dir = state.sortDir === 'asc' ? 1 : -1;
+          list = [...list].sort((a, b) => {
+            let va, vb;
+            switch (state.sortKey) {
+              case 'name': return a.name.localeCompare(b.name) * dir;
+              case 'usRet': va = a.us.returns[h] ?? -999; vb = b.us.returns[h] ?? -999; break;
+              case 'euRet': va = a.eu.returns[h] ?? -999; vb = b.eu.returns[h] ?? -999; break;
+              case 'fxEffect':
+                va = a.hedged ? (a.attribution[h]?.residualPct ?? -999) : (a.attribution[h]?.fxEffectPct ?? -999);
+                vb = b.hedged ? (b.attribution[h]?.residualPct ?? -999) : (b.attribution[h]?.fxEffectPct ?? -999);
+                break;
+              case 'gap': va = a.impliedEuGap.gapPct ?? -999; vb = b.impliedEuGap.gapPct ?? -999; break;
+              case 'dist200': va = a.us.dist200Pct ?? -999; vb = b.us.dist200Pct ?? -999; break;
+              case 'rsi': va = a.us.rsi14 ?? -999; vb = b.us.rsi14 ?? -999; break;
+              case 'drawdown': va = a.us.drawdown52wPct ?? -999; vb = b.us.drawdown52wPct ?? -999; break;
+              default: return 0;
+            }
+            return (va - vb) * dir;
+          });
+        }
+        return list;
+      }
+
+      function renderTable() {
+        const tbody = document.getElementById('etf-tbody');
+        const empty = document.getElementById('table-empty');
+        const h = state.horizon;
+        const hLabel = HORIZONS.find((x) => x.id === h)?.label || h.toUpperCase();
+        const rows = getFilteredPairs();
+
+        if (rows.length === 0) {
+          tbody.innerHTML = '';
+          empty.style.display = 'block';
+          return;
+        }
+        empty.style.display = 'none';
+
+        tbody.innerHTML = rows.map((p) => {
+          const us = p.us;
+          const eu = p.eu;
+          const attr = p.attribution[h];
+          const gap = p.impliedEuGap.gapPct;
+          const selected = p.id === state.selectedId ? 'selected' : '';
+          const zTag = Math.abs(us.zScore1d) >= 2.0
+            ? `<span class="tag tag-z num">${us.zScore1d > 0 ? '+' : ''}${us.zScore1d.toFixed(1)}σ</span>`
+            : '';
+
+          let attrHtml = '<span class="muted">--</span>';
+          if (attr) {
+            if (p.hedged) {
+              attrHtml = `
+                <div class="fx-cell num">
+                  <div class="fx-row"><span class="muted">USD Asset</span><span class="${pctClass(attr.usReturnPct)}">${fmtPct(attr.usReturnPct)}</span></div>
+                  <div class="fx-row"><span class="muted">Hedge Diff</span><span class="${pctClass(attr.residualPct)}">${fmtPct(attr.residualPct)}</span></div>
+                </div>
+              `;
+            } else {
+              attrHtml = `
+                <div class="fx-cell num">
+                  <div class="fx-row"><span class="muted">USD Asset</span><span class="${pctClass(attr.usReturnPct)}">${fmtPct(attr.usReturnPct)}</span></div>
+                  <div class="fx-row"><span class="muted">FX Effect</span><span class="${pctClass(attr.fxEffectPct)}">${fmtPct(attr.fxEffectPct)}</span></div>
+                </div>
+              `;
+            }
+          }
+
+          const rsiColor = us.rsi14 <= 30 ? 'pos' : us.rsi14 >= 70 ? 'neg' : '';
+
+          return `
+            <tr class="${selected}" data-id="${escapeHtml(p.id)}">
+              <td>
+                <div class="pair-title">
+                  <span>${escapeHtml(p.name)}</span>
+                  ${p.hedged ? '<span class="tag tag-hedged">EUR-Hedged</span>' : ''}
+                  ${zTag}
+                </div>
+                <div class="pair-sub">${escapeHtml(p.category)} &middot; ${escapeHtml(p.index)}</div>
+              </td>
+
+              <td class="right">
+                <div class="ticker-main">
+                  <span class="ticker-code">${escapeHtml(us.ticker)}</span>
+                  <span class="ticker-price num">${fmtPrice(us.price, us.currency)}</span>
+                </div>
+                <div class="ticker-rets num">
+                  <span class="${pctClass(us.returns['1d'])}">1D ${fmtPct(us.returns['1d'])}</span>
+                  <span class="${pctClass(us.returns[h])}">${hLabel} ${fmtPct(us.returns[h])}</span>
+                </div>
+              </td>
+
+              <td class="right">
+                <div class="ticker-main">
+                  <span class="ticker-code">${escapeHtml(eu.ticker)}</span>
+                  <span class="ticker-price num">${fmtPrice(eu.price, eu.currency)}</span>
+                </div>
+                <div class="ticker-rets num">
+                  <span class="${pctClass(eu.returns['1d'])}">1D ${fmtPct(eu.returns['1d'])}</span>
+                  <span class="${pctClass(eu.returns[h])}">${hLabel} ${fmtPct(eu.returns[h])}</span>
+                </div>
+              </td>
+
+              <td>${attrHtml}</td>
+
+              <td class="right num">
+                <span class="${pctClass(gap)}">${gap !== null ? fmtPct(gap) : 'Pending'}</span>
+              </td>
+
+              <td>
+                <div>${regimeBadge(us.trendRegime)}</div>
+                <div class="pair-sub num">200D ${fmtPct(us.dist200Pct)}</div>
+              </td>
+
+              <td class="right">
+                <div class="rsi-wrap">
+                  <div class="rsi-val num ${rsiColor}">${us.rsi14.toFixed(1)}</div>
+                  <div class="rsi-bar"><div class="rsi-dot" style="left:${Math.max(0, Math.min(100, us.rsi14))}%"></div></div>
+                </div>
+              </td>
+
+              <td class="right">
+                <div class="range-wrap">
+                  <div class="range-dd num ${us.drawdown52wPct <= -10 ? 'neg' : 'muted'}">${fmtPct(us.drawdown52wPct)} off hi</div>
+                  <div class="range-track"><div class="range-dot" style="left:${us.range52wPct}%"></div></div>
+                </div>
+              </td>
+
+              <td class="right">${buildSparklineSvg(us.spark30, eu.spark30)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('tr').forEach((tr) => {
+          tr.addEventListener('click', () => {
+            state.selectedId = tr.dataset.id;
+            renderTable();
+            renderDetailPanel();
+            document.getElementById('detail-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        });
+      }
+
+      // Wire sorting
+      document.querySelectorAll('#etf-table thead th.sortable').forEach((th) => {
+        th.addEventListener('click', () => {
+          const key = th.dataset.sort;
+          if (state.sortKey === key) {
+            state.sortDir = state.sortDir === 'desc' ? 'asc' : 'desc';
+          } else {
+            state.sortKey = key;
+            state.sortDir = key === 'name' ? 'asc' : 'desc';
+          }
+          renderTable();
+        });
+      });
+
+      document.getElementById('search-input').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderTable();
+      });
+
+      // Detail Panel & Interactive SVG Charts
+      function sliceChartByRange(chart, range) {
+        const n = chart.dates.length;
+        let start = 0;
+        if (range === '1M') start = Math.max(0, n - 22);
+        else if (range === '3M') start = Math.max(0, n - 64);
+        else if (range === '6M') start = Math.max(0, n - 128);
+        else if (range === 'YTD') {
+          const year = chart.dates[n - 1].slice(0, 4);
+          const idx = chart.dates.findIndex((d) => d >= `${year}-01-01`);
+          start = idx > 0 ? idx - 1 : 0;
+        } else {
+          start = 0;
+        }
+
+        const dates = chart.dates.slice(start);
+        const usBase = chart.usAdj[start];
+        const euBase = chart.euAdj[start];
+        const parBase = chart.usInEur[start];
+
+        return {
+          dates,
+          usPct: chart.usAdj.slice(start).map((v) => ((v / usBase) - 1) * 100),
+          euPct: chart.euAdj.slice(start).map((v) => ((v / euBase) - 1) * 100),
+          parPct: chart.usInEur.slice(start).map((v) => ((v / parBase) - 1) * 100),
+          usAdj: chart.usAdj.slice(start),
+          sma50: chart.sma50.slice(start),
+          sma200: chart.sma200.slice(start),
+          rsi14: chart.rsi14.slice(start),
+        };
+      }
+
+      function renderPerformanceSvg(containerId, readoutId, sliced, pair) {
+        const w = 780, h = 235;
+        const padL = 52, padR = 16, padT = 14, padB = 26;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const len = sliced.dates.length;
+
+        const allVals = [...sliced.usPct, ...sliced.euPct, ...sliced.parPct].filter(Number.isFinite);
+        let minY = Math.min(0, ...allVals);
+        let maxY = Math.max(0, ...allVals);
+        const margin = (maxY - minY || 4) * 0.1;
+        minY -= margin;
+        maxY += margin;
+
+        const xAt = (i) => padL + (i / Math.max(1, len - 1)) * plotW;
+        const yAt = (v) => padT + (1 - (v - minY) / (maxY - minY)) * plotH;
+
+        const linePath = (arr) => arr.map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}`).join(' ');
+
+        // Y-axis ticks (5 steps)
+        const ticks = 5;
+        let gridHtml = '';
+        for (let t = 0; t <= ticks; t++) {
+          const val = minY + (t / ticks) * (maxY - minY);
+          const y = yAt(val);
+          gridHtml += `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+            <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="var(--text-muted)" class="num">${val > 0 ? '+' : ''}${val.toFixed(1)}%</text>
+          `;
+        }
+
+        // Zero baseline
+        const yZero = yAt(0);
+        gridHtml += `<line x1="${padL}" y1="${yZero.toFixed(1)}" x2="${w - padR}" y2="${yZero.toFixed(1)}" stroke="var(--border-strong)" stroke-width="1.2" stroke-dasharray="3,3" />`;
+
+        // X-axis date ticks
+        const xTicks = 5;
+        for (let t = 0; t <= xTicks; t++) {
+          const idx = Math.round((t / xTicks) * (len - 1));
+          const x = xAt(idx);
+          gridHtml += `<text x="${x.toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="10.5" fill="var(--text-muted)" class="num">${sliced.dates[idx]}</text>`;
+        }
+
+        const svgEl = document.getElementById(containerId);
+        svgEl.innerHTML = `
+          ${gridHtml}
+          <path d="${linePath(sliced.parPct)}" fill="none" stroke="var(--parity-color)" stroke-width="1.4" stroke-dasharray="4,3" />
+          <path d="${linePath(sliced.euPct)}" fill="none" stroke="var(--eu-color)" stroke-width="2" />
+          <path d="${linePath(sliced.usPct)}" fill="none" stroke="var(--accent)" stroke-width="2.1" />
+          <line id="perf-cross" x1="0" y1="${padT}" x2="0" y2="${h - padB}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="2,2" style="display:none;" />
+          <circle id="perf-dot-us" r="4" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5" style="display:none;" />
+          <circle id="perf-dot-eu" r="4" fill="var(--eu-color)" stroke="var(--surface)" stroke-width="1.5" style="display:none;" />
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" id="perf-hit" />
+        `;
+
+        const readoutEl = document.getElementById(readoutId);
+        function showPoint(idx) {
+          const d = sliced.dates[idx];
+          const u = sliced.usPct[idx];
+          const e = sliced.euPct[idx];
+          const p = sliced.parPct[idx];
+          readoutEl.innerHTML = `
+            <span class="num"><strong>${d}</strong></span>
+            <span class="num">${pair.us.ticker} (USD): <strong class="${pctClass(u)}">${fmtPct(u)}</strong></span>
+            <span class="num">${pair.eu.ticker} (EUR): <strong class="${pctClass(e)}">${fmtPct(e)}</strong></span>
+            <span class="num">${pair.us.ticker} in EUR: <strong class="${pctClass(p)}">${fmtPct(p)}</strong></span>
+          `;
+        }
+        showPoint(len - 1);
+
+        const hit = svgEl.querySelector('#perf-hit');
+        const cross = svgEl.querySelector('#perf-cross');
+        const dotUs = svgEl.querySelector('#perf-dot-us');
+        const dotEu = svgEl.querySelector('#perf-dot-eu');
+
+        hit.addEventListener('mousemove', (ev) => {
+          const rect = svgEl.getBoundingClientRect();
+          const scaleX = w / rect.width;
+          const mx = (ev.clientX - rect.left) * scaleX;
+          const ratio = Math.max(0, Math.min(1, (mx - padL) / plotW));
+          const idx = Math.round(ratio * (len - 1));
+          const cx = xAt(idx);
+
+          cross.setAttribute('x1', cx);
+          cross.setAttribute('x2', cx);
+          cross.style.display = 'block';
+
+          dotUs.setAttribute('cx', cx);
+          dotUs.setAttribute('cy', yAt(sliced.usPct[idx]));
+          dotUs.style.display = 'block';
+
+          dotEu.setAttribute('cx', cx);
+          dotEu.setAttribute('cy', yAt(sliced.euPct[idx]));
+          dotEu.style.display = 'block';
+
+          showPoint(idx);
+        });
+
+        hit.addEventListener('mouseleave', () => {
+          cross.style.display = 'none';
+          dotUs.style.display = 'none';
+          dotEu.style.display = 'none';
+          showPoint(len - 1);
+        });
+      }
+
+      function renderSubChartSvg(containerId, sliced, pair) {
+        const w = 780, h = 145;
+        const padL = 52, padR = 16, padT = 12, padB = 24;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+        const len = sliced.dates.length;
+        const xAt = (i) => padL + (i / Math.max(1, len - 1)) * plotW;
+
+        const svgEl = document.getElementById(containerId);
+
+        if (state.subChartMode === 'rsi') {
+          const yAt = (v) => padT + (1 - v / 100) * plotH;
+          const path = sliced.rsi14
+            .map((v, i) => (v !== null ? `${i === 0 || sliced.rsi14[i - 1] === null ? 'M' : 'L'}${xAt(i).toFixed(1)},${yAt(v).toFixed(1)}` : ''))
+            .join(' ');
+
+          const y70 = yAt(70), y50 = yAt(50), y30 = yAt(30);
+          svgEl.innerHTML = `
+            <rect x="${padL}" y="${padT}" width="${plotW}" height="${(y70 - padT).toFixed(1)}" fill="var(--neg-bg)" opacity="0.65" />
+            <rect x="${padL}" y="${y30.toFixed(1)}" width="${plotW}" height="${(h - padB - y30).toFixed(1)}" fill="var(--pos-bg)" opacity="0.65" />
+            <line x1="${padL}" y1="${y70.toFixed(1)}" x2="${w - padR}" y2="${y70.toFixed(1)}" stroke="var(--neg)" stroke-dasharray="3,3" stroke-width="1" />
+            <line x1="${padL}" y1="${y50.toFixed(1)}" x2="${w - padR}" y2="${y50.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+            <line x1="${padL}" y1="${y30.toFixed(1)}" x2="${w - padR}" y2="${y30.toFixed(1)}" stroke="var(--pos)" stroke-dasharray="3,3" stroke-width="1" />
+            <text x="${padL - 8}" y="${(y70 + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--neg)" class="num">70</text>
+            <text x="${padL - 8}" y="${(y50 + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)" class="num">50</text>
+            <text x="${padL - 8}" y="${(y30 + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--pos)" class="num">30</text>
+            <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="1.8" />
+          `;
+          return;
+        }
+
+        // Price + 50-DMA + 200-DMA
+        const vals = [...sliced.usAdj, ...sliced.sma50, ...sliced.sma200].filter(Number.isFinite);
+        let minY = Math.min(...vals);
+        let maxY = Math.max(...vals);
+        const margin = (maxY - minY || 1) * 0.08;
+        minY -= margin;
+        maxY += margin;
+        const yAt = (v) => padT + (1 - (v - minY) / (maxY - minY)) * plotH;
+
+        function buildPath(arr) {
+          let d = '';
+          let started = false;
+          for (let i = 0; i < arr.length; i++) {
+            if (!Number.isFinite(arr[i])) { started = false; continue; }
+            d += `${started ? 'L' : 'M'}${xAt(i).toFixed(1)},${yAt(arr[i]).toFixed(1)} `;
+            started = true;
+          }
+          return d;
+        }
+
+        let grid = '';
+        for (let t = 0; t <= 3; t++) {
+          const v = minY + (t / 3) * (maxY - minY);
+          const y = yAt(v);
+          grid += `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${w - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-width="1" />
+            <text x="${padL - 8}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="var(--text-muted)" class="num">$${v.toFixed(0)}</text>
+          `;
+        }
+
+        svgEl.innerHTML = `
+          ${grid}
+          <path d="${buildPath(sliced.sma200)}" fill="none" stroke="var(--neg)" stroke-width="1.4" stroke-dasharray="4,3" />
+          <path d="${buildPath(sliced.sma50)}" fill="none" stroke="var(--eu-color)" stroke-width="1.5" />
+          <path d="${buildPath(sliced.usAdj)}" fill="none" stroke="var(--accent)" stroke-width="1.9" />
+        `;
+      }
+
+      function buildPlainEnglishSummary(p) {
+        const us = p.us;
+        const eu = p.eu;
+        const ytd = p.attribution.ytd;
+        const bullets = [];
+
+        // Trend sentence
+        if (us.trendRegime === 'Strong Uptrend') {
+          bullets.push(`<strong>Trend:</strong> ${us.ticker} is in a strong uptrend, trading ${fmtPct(us.dist50Pct)} vs. its 50-DMA and ${fmtPct(us.dist200Pct)} vs. its 200-DMA.`);
+        } else if (us.trendRegime === 'Pullback') {
+          bullets.push(`<strong>Trend:</strong> ${us.ticker} is pulling back (${fmtPct(us.dist50Pct)} below 50-DMA) while holding ${fmtPct(us.dist200Pct)} above its 200-DMA long-term trend.`);
+        } else if (us.trendRegime === 'Recovery') {
+          bullets.push(`<strong>Trend:</strong> ${us.ticker} is attempting a recovery above its 50-DMA (${fmtPct(us.dist50Pct)}) while still ${fmtPct(us.dist200Pct)} below its 200-DMA.`);
+        } else {
+          bullets.push(`<strong>Trend:</strong> ${us.ticker} is in a bearish regime, trading below both its 50-DMA (${fmtPct(us.dist50Pct)}) and 200-DMA (${fmtPct(us.dist200Pct)}).`);
+        }
+
+        // Momentum / Dip sentence
+        const rsiText = us.rsi14 <= 30 ? 'oversold' : us.rsi14 >= 70 ? 'overbought' : 'neutral';
+        bullets.push(`<strong>Stretch &amp; Risk:</strong> 14D RSI is ${us.rsi14} (${rsiText}), sitting ${fmtPct(us.drawdown52wPct)} off its 52-week high with ${us.vol30dAnnPct}% annualized 30D volatility.`);
+
+        // FX / Hedge sentence
+        if (ytd) {
+          if (p.hedged) {
+            bullets.push(`<strong>EUR Hedge Impact (YTD):</strong> ${eu.ticker} returned ${fmtPct(ytd.euReturnPct)} in EUR vs. ${us.ticker} ${fmtPct(ytd.usReturnPct)} in USD (net hedge difference ${fmtPct(ytd.residualPct)}, reflecting hedging carry and timing).`);
+          } else {
+            bullets.push(`<strong>FX Attribution (YTD):</strong> ${us.ticker} returned ${fmtPct(ytd.usReturnPct)} in USD; EUR/USD movement added ${fmtPct(ytd.fxEffectPct)} to unhedged EUR holders, leaving ${eu.ticker} at ${fmtPct(ytd.euReturnPct)} in EUR.`);
+          }
+        }
+        return bullets.map((b) => `<li>${b}</li>`).join('');
+      }
+
+      function renderDetailPanel() {
+        const panel = document.getElementById('detail-panel');
+        const pair = state.data.pairs.find((p) => p.id === state.selectedId) || state.data.pairs[0];
+        if (!pair) return;
+        state.selectedId = pair.id;
+
+        const sliced = sliceChartByRange(pair.chart, state.chartRange);
+
+        panel.innerHTML = `
+          <div class="detail-header">
+            <div>
+              <h2>${escapeHtml(pair.name)}: <span class="num">${escapeHtml(pair.us.ticker)}</span> vs. <span class="num">${escapeHtml(pair.eu.ticker)}</span> ${pair.hedged ? '<span class="tag tag-hedged">EUR-Hedged</span>' : ''}</h2>
+              <p class="detail-note">${escapeHtml(pair.note)}</p>
+            </div>
+            <div class="horizon-tabs" id="chart-range-tabs">
+              ${CHART_RANGES.map((r) => `<button type="button" class="horizon-btn ${state.chartRange === r ? 'active' : ''}" data-range="${r}">${r}</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div>
+              <div class="chart-box">
+                <div class="chart-header">
+                  <span class="chart-title">Normalized Total Return Comparison (${state.chartRange})</span>
+                  <div class="legend">
+                    <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>${escapeHtml(pair.us.ticker)} (USD)</span>
+                    <span class="legend-item"><span class="swatch" style="background:var(--eu-color)"></span>${escapeHtml(pair.eu.ticker)} (EUR)</span>
+                    <span class="legend-item"><span class="swatch dashed"></span>${escapeHtml(pair.us.ticker)} in EUR (Parity)</span>
+                  </div>
+                </div>
+                <div class="chart-readout" id="perf-readout"></div>
+                <svg class="chart-svg" id="perf-svg" viewBox="0 0 780 235"></svg>
+              </div>
+
+              <div class="chart-box" style="margin-bottom:0;">
+                <div class="chart-header">
+                  <span class="chart-title">${state.subChartMode === 'ma' ? `${escapeHtml(pair.us.ticker)} Adjusted Price with 50-DMA &amp; 200-DMA` : `${escapeHtml(pair.us.ticker)} 14-Day RSI (30 / 70 Bands)`}</span>
+                  <div class="control-group">
+                    ${state.subChartMode === 'ma' ? `
+                      <div class="legend" style="margin-right:8px;">
+                        <span class="legend-item"><span class="swatch" style="background:var(--accent)"></span>Price</span>
+                        <span class="legend-item"><span class="swatch" style="background:var(--eu-color)"></span>50-DMA</span>
+                        <span class="legend-item"><span class="swatch" style="background:var(--neg)"></span>200-DMA</span>
+                      </div>
+                    ` : ''}
+                    <div class="horizon-tabs" id="subchart-tabs">
+                      <button type="button" class="horizon-btn ${state.subChartMode === 'ma' ? 'active' : ''}" data-mode="ma">50/200 DMA</button>
+                      <button type="button" class="horizon-btn ${state.subChartMode === 'rsi' ? 'active' : ''}" data-mode="rsi">RSI-14</button>
+                    </div>
+                  </div>
+                </div>
+                <svg class="chart-svg" id="sub-svg" viewBox="0 0 780 145"></svg>
+              </div>
+            </div>
+
+            <div>
+              <div class="insight-box">
+                <h3>Daily Readout</h3>
+                <ul class="insight-list">${buildPlainEnglishSummary(pair)}</ul>
+              </div>
+
+              <div class="insight-box" style="margin-bottom:0;">
+                <h3>Structural &amp; Risk Comparison</h3>
+                <table class="spec-table">
+                  <thead>
+                    <tr>
+                      <th>Metric</th>
+                      <th>${escapeHtml(pair.us.ticker)} (US)</th>
+                      <th>${escapeHtml(pair.eu.ticker)} (EU)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><th>Exchange</th><td>${escapeHtml(pair.us.exchange)}</td><td>${escapeHtml(pair.eu.exchange)}</td></tr>
+                    <tr><th>Expense Ratio (TER)</th><td class="num">${escapeHtml(pair.us.ter)}</td><td class="num">${escapeHtml(pair.eu.ter)}</td></tr>
+                    <tr><th>Distribution</th><td>${escapeHtml(pair.us.distribution)}</td><td>${escapeHtml(pair.eu.distribution)}</td></tr>
+                    <tr><th>Domicile</th><td>${escapeHtml(pair.us.domicile)}</td><td>${escapeHtml(pair.eu.domicile)}</td></tr>
+                    <tr><th>Currency Hedging</th><td>USD Base</td><td>${pair.hedged ? 'EUR-Hedged' : 'Unhedged (EUR)'}</td></tr>
+                    <tr><th>50-DMA Distance</th><td class="num ${pctClass(pair.us.dist50Pct)}">${fmtPct(pair.us.dist50Pct)}</td><td class="num ${pctClass(pair.eu.dist50Pct)}">${fmtPct(pair.eu.dist50Pct)}</td></tr>
+                    <tr><th>200-DMA Distance</th><td class="num ${pctClass(pair.us.dist200Pct)}">${fmtPct(pair.us.dist200Pct)}</td><td class="num ${pctClass(pair.eu.dist200Pct)}">${fmtPct(pair.eu.dist200Pct)}</td></tr>
+                    <tr><th>14-Day RSI</th><td class="num">${pair.us.rsi14.toFixed(1)}</td><td class="num">${pair.eu.rsi14.toFixed(1)}</td></tr>
+                    <tr><th>52W Drawdown</th><td class="num">${fmtPct(pair.us.drawdown52wPct)}</td><td class="num">${fmtPct(pair.eu.drawdown52wPct)}</td></tr>
+                    <tr><th>30D Volatility (Ann.)</th><td class="num">${pair.us.vol30dAnnPct.toFixed(1)}%</td><td class="num">${pair.eu.vol30dAnnPct.toFixed(1)}%</td></tr>
+                    <tr><th>1D Z-Score</th><td class="num">${pair.us.zScore1d > 0 ? '+' : ''}${pair.us.zScore1d.toFixed(2)}σ</td><td class="num">${pair.eu.zScore1d > 0 ? '+' : ''}${pair.eu.zScore1d.toFixed(2)}σ</td></tr>
+                    <tr><th>Last Close Date</th><td class="num">${escapeHtml(pair.us.lastDate)}</td><td class="num">${escapeHtml(pair.eu.lastDate)}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        panel.querySelectorAll('#chart-range-tabs button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.chartRange = btn.dataset.range;
+            renderDetailPanel();
+          });
+        });
+
+        panel.querySelectorAll('#subchart-tabs button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.subChartMode = btn.dataset.mode;
+            renderDetailPanel();
+          });
+        });
+
+        renderPerformanceSvg('perf-svg', 'perf-readout', sliced, pair);
+        renderSubChartSvg('sub-svg', sliced, pair);
+      }
+
+      async function init() {
+        try {
+          state.data = await loadData();
+          state.selectedId = state.data.pairs[0]?.id || null;
+          renderHeader();
+          renderMacroRibbon();
+          renderSignalsStrip();
+          renderControls();
+          renderTable();
+          renderDetailPanel();
+        } catch (err) {
+          document.getElementById('etf-tbody').innerHTML = '';
+          const empty = document.getElementById('table-empty');
+          empty.style.display = 'block';
+          empty.textContent = `Could not load ETF data (${err.message}). Run "node scripts/update_etfs.mjs" or trigger the GitHub Action first.`;
+        }
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
